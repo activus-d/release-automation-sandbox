@@ -1,0 +1,32 @@
+name: Release dry run
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Run the release exercise without publishing
+        type: boolean
+        required: true
+        default: true
+
+permissions: {}
+
+jobs:
+  verify-candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require dry-run mode
+        if: ${{ !inputs.dry_run }}
+        run: |
+          echo "This workflow only supports dry runs."
+          exit 1
+
+      - name: Record the candidate
+        if: ${{ inputs.dry_run }}
+        run: |
+          {
+            printf '### Dry-run result\n\n'
+            printf 'Candidate ref: `%s`\n\n' "$GITHUB_REF"
+            printf 'Candidate commit: `%s`\n' "$GITHUB_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"
+          printf 'dry-run ref=%s commit=%s\n' "$GITHUB_REF" "$GITHUB_SHA"
